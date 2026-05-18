@@ -1,0 +1,728 @@
+/* ===================================================
+   SMART TODO LIST - Chatbot UI & Custom Toasts
+   Obsidian Aurora Design Refinements
+   =================================================== */
+
+/* --- Dynamic Chat FAB Floating Trigger --- */
+.chat-fab {
+    position: fixed;
+    bottom: calc(var(--space-2xl) + 72px);
+    right: var(--space-2xl);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-dim), var(--primary));
+    box-shadow: 0 8px 32px rgba(90, 70, 229, 0.35);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    transition: all var(--transition-normal);
+    z-index: 1000;
+}
+
+.chat-fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 40px rgba(90, 70, 229, 0.5), 0 0 15px rgba(156, 142, 255, 0.25);
+}
+
+.chat-fab.active {
+    transform: rotate(135deg);
+    background: var(--danger);
+    box-shadow: 0 8px 32px rgba(255, 95, 120, 0.35);
+}
+
+/* --- Premium Glassmorphic Chat Panel --- */
+.chat-panel {
+    position: fixed;
+    bottom: 96px;
+    right: var(--space-2xl);
+    width: 380px;
+    height: 500px;
+    background: rgba(23, 21, 36, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1001;
+    transform: translateY(20px) scale(0.96);
+    opacity: 0;
+    pointer-events: none;
+    transition: all var(--transition-normal);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.chat-panel.open {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.chat-header {
+    padding: var(--space-md) var(--space-lg);
+    background: rgba(255, 255, 255, 0.02);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+    justify-content: space-between;
+}
+
+.chat-header .bot-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--primary-dim), var(--primary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 4px 10px rgba(90, 70, 229, 0.2);
+}
+
+.chat-header h3 {
+    font-size: 0.875rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--on-surface);
+    letter-spacing: -0.01em;
+}
+
+.chat-header-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.chat-action-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--on-surface-variant);
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+}
+
+.chat-action-btn span {
+    font-size: 1.05rem;
+}
+
+.chat-action-btn:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--on-surface);
+    border-color: var(--outline-variant);
+}
+
+#chat-clear-btn:hover {
+    color: var(--danger);
+    background: var(--danger-bg);
+    border-color: rgba(255, 95, 120, 0.2);
+}
+
+#chat-close-btn:hover {
+    color: var(--on-surface);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* --- Custom Chat Messages Area --- */
+.chat-messages {
+    flex: 1;
+    padding: var(--space-lg);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.chat-messages::-webkit-scrollbar {
+    width: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: var(--outline-variant);
+    border-radius: 100px;
+}
+
+/* --- Message Bubbles with Dynamic Transitions --- */
+.message {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    position: relative;
+    animation: msgIn var(--transition-normal) forwards;
+}
+
+@keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message.bot {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--on-surface);
+    border-bottom-left-radius: 2px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.message.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--primary-dim), var(--primary));
+    color: white;
+    border-bottom-right-radius: 2px;
+    box-shadow: 0 4px 12px rgba(90, 70, 229, 0.25);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+
+/* --- Chat Input Area --- */
+.chat-input-area {
+    padding: var(--space-md);
+    background: rgba(255, 255, 255, 0.01);
+    border-top: 1px solid var(--outline-variant);
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+.chat-input {
+    flex: 1;
+    background: rgba(5, 4, 8, 0.4);
+    border: 1px solid var(--outline-variant);
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    color: var(--on-surface);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    outline: none;
+    transition: all var(--transition-normal);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.chat-input:focus {
+    background: rgba(5, 4, 8, 0.6);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(156, 142, 255, 0.12), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.chat-send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: linear-gradient(135deg, var(--primary-dim), var(--primary));
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+    box-shadow: 0 4px 10px rgba(90, 70, 229, 0.25);
+}
+
+.chat-send-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(90, 70, 229, 0.4);
+}
+
+.chat-send-btn .material-symbols-rounded {
+    font-size: 1.15rem;
+}
+
+/* --- Typing Indicators --- */
+.typing {
+    display: flex;
+    gap: 5px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-md);
+    width: fit-content;
+}
+
+.typing span {
+    width: 5px;
+    height: 5px;
+    background: var(--outline);
+    border-radius: 50%;
+    animation: blink 1s infinite alternate;
+}
+
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes blink {
+    from { opacity: 0.3; }
+    to { opacity: 1; }
+}
+
+/* --- Natural Language Processing Dev Traces --- */
+.nlp-trace {
+    font-size: 0.65rem;
+    color: var(--outline);
+    margin-top: 5px;
+    font-family: monospace;
+    padding: 4px var(--space-xs);
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+/* --- Custom Overlay Confirmation Panels --- */
+.chat-confirm-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(9, 8, 15, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1005;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-normal);
+}
+
+.chat-confirm-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.chat-confirm-content {
+    background: var(--surface-container-high);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    width: 85%;
+    text-align: center;
+    transform: translateY(16px) scale(0.94);
+    transition: transform var(--transition-normal);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+}
+
+.chat-confirm-overlay.show .chat-confirm-content {
+    transform: translateY(0) scale(1);
+}
+
+.chat-confirm-content .warning-icon {
+    font-size: 2rem;
+    color: var(--warning);
+    margin-bottom: var(--space-xs);
+}
+
+.chat-confirm-content h4 {
+    margin-bottom: var(--space-xs);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.chat-confirm-content p {
+    font-size: 0.78rem;
+    color: var(--on-surface-variant);
+    margin-bottom: var(--space-md);
+    line-height: 1.45;
+}
+
+.chat-confirm-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.chat-confirm-btn {
+    flex: 1;
+    border: 1px solid transparent;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.chat-confirm-btn.cancel {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: var(--outline-variant);
+    color: var(--on-surface);
+}
+
+.chat-confirm-btn.cancel:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--outline);
+}
+
+.chat-confirm-btn.confirm {
+    background: var(--error);
+    color: white;
+}
+
+.chat-confirm-btn.confirm:hover {
+    background: #ff526d;
+    box-shadow: 0 0 12px rgba(255, 95, 120, 0.35);
+}
+
+/* ===================================================
+   REAL-TIME TOASTS - EXQUISITE FLOATING GLASS BUBBLES
+   =================================================== */
+.toast-container {
+    position: fixed;
+    top: var(--space-lg);
+    right: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    z-index: 10000;
+    pointer-events: none;
+}
+
+.custom-toast {
+    pointer-events: all;
+    background: var(--toast-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--toast-outline);
+    box-shadow: var(--toast-shadow);
+    border-radius: var(--radius-lg);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    min-width: 290px;
+    max-width: 380px;
+    animation: toastSlideIn var(--transition-normal) forwards;
+    transition: all var(--transition-normal);
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(40px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+.custom-toast.hide {
+    opacity: 0;
+    transform: translateX(40px) scale(0.9);
+}
+
+.custom-toast.success {
+    border-color: rgba(0, 210, 173, 0.35);
+}
+.custom-toast.error {
+    border-color: rgba(255, 95, 120, 0.35);
+}
+.custom-toast.warning {
+    border-color: rgba(255, 184, 48, 0.35);
+}
+.custom-toast.info {
+    border-color: rgba(156, 142, 255, 0.35);
+}
+
+.custom-toast .toast-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.custom-toast.info .toast-icon {
+    background: rgba(156, 142, 255, 0.12);
+    color: var(--primary);
+}
+.custom-toast.success .toast-icon {
+    background: rgba(0, 210, 173, 0.12);
+    color: var(--success);
+}
+.custom-toast.warning .toast-icon {
+    background: rgba(255, 184, 48, 0.12);
+    color: var(--warning);
+}
+.custom-toast.error .toast-icon {
+    background: rgba(255, 95, 120, 0.12);
+    color: var(--danger);
+}
+
+.custom-toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.custom-toast-title {
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: var(--on-surface);
+    margin-bottom: 2px;
+    letter-spacing: -0.01em;
+}
+
+.custom-toast-message {
+    font-size: 0.72rem;
+    color: var(--on-surface-variant);
+    line-height: 1.35;
+}
+
+.custom-toast-close {
+    background: transparent;
+    border: none;
+    color: var(--on-surface-variant);
+    cursor: pointer;
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    border-radius: 50%;
+    opacity: 0.6;
+    transition: all var(--transition-fast);
+}
+
+.custom-toast-close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--on-surface);
+}
+
+/* Reduced Motion Optimization */
+@media (prefers-reduced-motion: reduce) {
+    .chat-fab, .chat-panel, .chat-confirm-overlay, .chat-confirm-content, .message, .chat-send-btn, .custom-toast, .chat-mic-btn, .chat-mic-wave span {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+}
+
+/* ===================================================
+   INTERACTIVE VOICE COMMANDS STYLING
+   =================================================== */
+.chat-mic-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--outline-variant);
+    color: var(--on-surface-variant);
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-normal);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    flex-shrink: 0;
+}
+
+.chat-mic-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--on-surface);
+    border-color: var(--outline);
+    transform: translateY(-1px);
+}
+
+.chat-mic-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.chat-mic-btn.listening {
+    background: rgba(255, 95, 120, 0.15) !important;
+    border-color: var(--error) !important;
+    color: var(--error) !important;
+    box-shadow: 0 0 16px rgba(255, 95, 120, 0.3);
+    animation: micGlowPulse 1.5s infinite alternate;
+}
+
+@keyframes micGlowPulse {
+    0% {
+        box-shadow: 0 0 6px rgba(255, 95, 120, 0.15);
+        transform: scale(1);
+    }
+    100% {
+        box-shadow: 0 0 16px rgba(255, 95, 120, 0.4);
+        transform: scale(1.04);
+    }
+}
+
+.chat-mic-wave {
+    display: none;
+    align-items: center;
+    gap: 3px;
+    height: 18px;
+    padding: 0 4px;
+    flex-shrink: 0;
+}
+
+.chat-mic-wave.active {
+    display: flex;
+}
+
+.chat-mic-wave span {
+    display: inline-block;
+    width: 3px;
+    background: var(--error);
+    border-radius: 2px;
+    animation: bounceWave 1.0s infinite ease-in-out alternate;
+}
+
+.chat-mic-wave span:nth-child(1) {
+    height: 6px;
+    animation-delay: 0.1s;
+}
+
+.chat-mic-wave span:nth-child(2) {
+    height: 14px;
+    animation-delay: 0.3s;
+}
+
+.chat-mic-wave span:nth-child(3) {
+    height: 8px;
+    animation-delay: 0.5s;
+}
+
+@keyframes bounceWave {
+    0% { transform: scaleY(0.4); }
+    100% { transform: scaleY(1.3); }
+}
+
+#chat-voice-toggle.muted {
+    color: var(--outline) !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+    border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Frozen wave animation during processing */
+.chat-mic-wave.frozen span {
+    animation-play-state: paused !important;
+    background: var(--outline) !important;
+}
+
+/* ===================================================
+   SMART TODO LIST - Chatbot UI Light Theme Overrides
+   =================================================== */
+html[data-theme="light"] .chat-panel {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(90, 70, 229, 0.12);
+    box-shadow: 0 20px 50px rgba(90, 70, 229, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="light"] .chat-header {
+    background: rgba(90, 70, 229, 0.03);
+    border-bottom: 1px solid rgba(90, 70, 229, 0.08);
+}
+
+html[data-theme="light"] .chat-header h3 {
+    color: var(--on-surface);
+}
+
+html[data-theme="light"] .chat-action-btn {
+    color: var(--on-surface-variant);
+}
+
+html[data-theme="light"] .chat-action-btn:hover {
+    background: rgba(90, 70, 229, 0.05);
+    color: var(--primary);
+    border-color: rgba(90, 70, 229, 0.1);
+}
+
+html[data-theme="light"] #chat-close-btn:hover {
+    color: var(--primary);
+}
+
+html[data-theme="light"] .message.bot {
+    background: rgba(90, 70, 229, 0.05);
+    border: 1px solid rgba(90, 70, 229, 0.08);
+    color: var(--on-surface);
+    box-shadow: 0 2px 10px rgba(90, 70, 229, 0.02);
+}
+
+html[data-theme="light"] .chat-input-area {
+    background: rgba(255, 255, 255, 0.8);
+    border-top: 1px solid rgba(90, 70, 229, 0.08);
+}
+
+html[data-theme="light"] .chat-input {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(90, 70, 229, 0.15);
+    color: var(--on-surface);
+    box-shadow: inset 0 1px 3px rgba(90, 70, 229, 0.05);
+}
+
+html[data-theme="light"] .chat-input:focus {
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(90, 70, 229, 0.12), inset 0 1px 3px rgba(90, 70, 229, 0.05);
+}
+
+html[data-theme="light"] .chat-input::placeholder {
+    color: var(--on-surface-variant);
+    opacity: 0.6;
+}
+
+html[data-theme="light"] .chat-mic-btn {
+    background: rgba(90, 70, 229, 0.04);
+    border-color: rgba(90, 70, 229, 0.12);
+    color: var(--on-surface-variant);
+}
+
+html[data-theme="light"] .chat-mic-btn:hover:not(:disabled) {
+    background: rgba(90, 70, 229, 0.08);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+html[data-theme="light"] .nlp-trace {
+    background: rgba(90, 70, 229, 0.04);
+    border-color: rgba(90, 70, 229, 0.08);
+    color: var(--on-surface-variant);
+}
+
+html[data-theme="light"] .typing {
+    background: rgba(90, 70, 229, 0.05);
+    border: 1px solid rgba(90, 70, 229, 0.08);
+}
+
+html[data-theme="light"] .typing span {
+    background: var(--primary);
+}
+
+html[data-theme="light"] .chat-confirm-overlay {
+    background: rgba(247, 246, 251, 0.85);
+}
+
+html[data-theme="light"] .chat-confirm-content {
+    background: var(--surface);
+    border: 1px solid rgba(90, 70, 229, 0.1);
+    box-shadow: 0 15px 30px rgba(90, 70, 229, 0.08);
+}
+
+html[data-theme="light"] .chat-confirm-btn.cancel {
+    background: rgba(90, 70, 229, 0.04);
+    border-color: rgba(90, 70, 229, 0.1);
+    color: var(--on-surface);
+}
+
+html[data-theme="light"] .chat-confirm-btn.cancel:hover {
+    background: rgba(90, 70, 229, 0.08);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+

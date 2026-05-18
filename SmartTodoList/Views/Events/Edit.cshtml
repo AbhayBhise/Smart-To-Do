@@ -1,0 +1,210 @@
+@model SmartTodoList.Models.Event
+@{
+    ViewData["Title"] = "Edit Event";
+    
+    var emailUiValue = SmartTodoList.Services.NotificationTriggerCalculator.GetUiValueFromOffset(Model.EmailNotificationType, Model.EmailNotificationOffsetMinutes);
+    var inAppUiValue = SmartTodoList.Services.NotificationTriggerCalculator.GetUiValueFromOffset(Model.InAppAlertNotificationType, Model.InAppAlertNotificationOffsetMinutes);
+    
+    var emailSpecificLocal = Model.EmailSpecificDateTimeUtc.HasValue ? Model.EmailSpecificDateTimeUtc.Value.ToLocalTime().ToString("yyyy-MM-ddTHH:mm") : "";
+    var inAppSpecificLocal = Model.InAppAlertSpecificDateTimeUtc.HasValue ? Model.InAppAlertSpecificDateTimeUtc.Value.ToLocalTime().ToString("yyyy-MM-ddTHH:mm") : "";
+}
+
+<div class="form-page">
+    <div class="form-card">
+        <div class="form-header">
+            <div class="header-top">
+                <a asp-action="Index" class="back-btn" title="Back to Events">
+                    <span class="material-symbols-rounded">arrow_back</span>
+                </a>
+                <span class="material-symbols-rounded header-icon">edit_document</span>
+            </div>
+            <h2>Edit Event</h2>
+            <p>Update your event details and schedule.</p>
+        </div>
+
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Name">Event Name</label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">event_note</span>
+                    <input asp-for="Name" class="form-control" placeholder="e.g., Project Presentation" autofocus />
+                </div>
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description">Description</label>
+                <div class="input-wrapper align-top">
+                    <span class="material-symbols-rounded">notes</span>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Additional details..."></textarea>
+                </div>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Date">Date & Time</label>
+                    <div class="input-wrapper">
+                        <span class="material-symbols-rounded">schedule</span>
+                        <input asp-for="Date" type="datetime-local" class="form-control" />
+                    </div>
+                    <span asp-validation-for="Date" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Category">Category</label>
+                    <div class="input-wrapper">
+                        <span class="material-symbols-rounded">category</span>
+                        <input asp-for="Category" class="form-control" placeholder="Work, Social, etc." />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ColorHex">Tag Color</label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">palette</span>
+                    <input asp-for="ColorHex" type="color" class="form-control color-picker" />
+                </div>
+            </div>
+
+            <!-- Customizable Notifications & Reminders Section -->
+            <div class="notifications-section">
+                <h3 class="section-title">
+                    <span class="material-symbols-rounded">notifications</span>
+                    Reminders & Alerts
+                </h3>
+
+                <div class="form-row">
+                    <!-- Email Reminder Column -->
+                    <div class="reminder-card">
+                        <div class="reminder-header">
+                            <span class="material-symbols-rounded">mail</span>
+                            <h4>Email Reminder</h4>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Trigger Type</label>
+                            <div class="input-wrapper">
+                                <span class="material-symbols-rounded">schedule</span>
+                                <select asp-for="EmailNotificationType" id="email-trigger-type" class="form-control">
+                                    <option value="None">None</option>
+                                    <option value="AtTime">At Time of Event</option>
+                                    <option value="HoursBefore">Hours Before</option>
+                                    <option value="DaysBefore">Days Before</option>
+                                    <option value="WeeksBefore">Weeks Before</option>
+                                    <option value="SpecificDateTime">Specific Date & Time</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="email-offset-wrapper" style="display: none;">
+                            <label>Offset Value</label>
+                            <div class="input-wrapper">
+                                <span class="material-symbols-rounded">dialpad</span>
+                                <input type="number" name="EmailNotificationValue" id="email-offset-value" value="@emailUiValue" min="1" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="email-specific-wrapper" style="display: none;">
+                            <label>Specific Date & Time</label>
+                            <div class="input-wrapper">
+                                <span class="material-symbols-rounded">calendar_month</span>
+                                <input type="datetime-local" name="EmailSpecificDateTimeLocal" id="email-specific-datetime" value="@emailSpecificLocal" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In-App Toast Column -->
+                    <div class="reminder-card">
+                        <div class="reminder-header">
+                            <span class="material-symbols-rounded">notifications_active</span>
+                            <h4>In-App Alert</h4>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Trigger Type</label>
+                            <div class="input-wrapper">
+                                <span class="material-symbols-rounded">schedule</span>
+                                <select asp-for="InAppAlertNotificationType" id="inapp-trigger-type" class="form-control">
+                                    <option value="None">None</option>
+                                    <option value="AtTime">At Time of Event</option>
+                                    <option value="HoursBefore">Hours Before</option>
+                                    <option value="DaysBefore">Days Before</option>
+                                    <option value="WeeksBefore">Weeks Before</option>
+                                    <option value="SpecificDateTime">Specific Date & Time</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="inapp-offset-wrapper" style="display: none;">
+                            <label>Offset Value</label>
+                            <div class="input-wrapper">
+                                <span class="material-symbols-rounded">dialpad</span>
+                                <input type="number" name="InAppAlertNotificationValue" id="inapp-offset-value" value="@inAppUiValue" min="1" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="inapp-specific-wrapper" style="display: none;">
+                            <label>Specific Date & Time</label>
+                            <div class="input-wrapper">
+                                <span class="material-symbols-rounded">calendar_month</span>
+                                <input type="datetime-local" name="InAppAlertSpecificDateTimeLocal" id="inapp-specific-datetime" value="@inAppSpecificLocal" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span class="material-symbols-rounded">save</span>
+                    Save Changes
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <span class="material-symbols-rounded">close</span>
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            function setupReminderToggles(typeSelectId, offsetWrapperId, specificWrapperId) {
+                const select = document.getElementById(typeSelectId);
+                const offsetWrapper = document.getElementById(offsetWrapperId);
+                const specificWrapper = document.getElementById(specificWrapperId);
+
+                if (!select || !offsetWrapper || !specificWrapper) return;
+
+                function updateDisplay() {
+                    const val = select.value;
+                    if (val === "HoursBefore" || val === "DaysBefore" || val === "WeeksBefore") {
+                        offsetWrapper.style.display = "block";
+                        specificWrapper.style.display = "none";
+                    } else if (val === "SpecificDateTime") {
+                        offsetWrapper.style.display = "none";
+                        specificWrapper.style.display = "block";
+                    } else {
+                        offsetWrapper.style.display = "none";
+                        specificWrapper.style.display = "none";
+                    }
+                }
+
+                select.addEventListener("change", updateDisplay);
+                updateDisplay();
+            }
+
+            setupReminderToggles("email-trigger-type", "email-offset-wrapper", "email-specific-wrapper");
+            setupReminderToggles("inapp-trigger-type", "inapp-offset-wrapper", "inapp-specific-wrapper");
+        });
+    </script>
+}

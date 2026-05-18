@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Reminder</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f5f7; font-family: 'Segoe UI', Helvetica, Arial, sans-serif;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f4f5f7; padding: 20px 0;">
+        <tr>
+            <td align="center">
+                <table border="0" cellpadding="0" cellspacing="0" width="600" style="background-color: #ffffff; border-radius: 8px; border: 1px solid #e1e4e8; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <!-- Header -->
+                    <tr>
+                        <td align="center" style="background-color: #5856d6; padding: 24px; color: #ffffff;">
+                            <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: 0.5px;">Smart Todo List</h1>
+                            <p style="margin: 4px 0 0 0; font-size: 14px; opacity: 0.9;">Task Deadline Reminder</p>
+                        </td>
+                    </tr>
+                    
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 32px 24px;">
+                            <p style="margin: 0 0 16px 0; font-size: 16px; color: #333333; line-height: 1.5;">Hello,</p>
+                            <p style="margin: 0 0 24px 0; font-size: 16px; color: #555555; line-height: 1.5;">This is a reminder that one of your tasks is now due. Please see the details below:</p>
+                            
+                            <table border="0" cellpadding="12" cellspacing="0" width="100%" style="border-collapse: collapse; margin-bottom: 24px; background-color: #fafbfc; border-radius: 6px; border: 1px solid #eaedf0;">
+                                <tr>
+                                    <td width="30%" style="font-weight: 600; color: #555555; border-bottom: 1px solid #eaedf0; font-size: 14px;">Task Title:</td>
+                                    <td width="70%" style="color: #111111; border-bottom: 1px solid #eaedf0; font-size: 14px; font-weight: 500;">{TaskTitle}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #555555; border-bottom: 1px solid #eaedf0; font-size: 14px;">Due Date:</td>
+                                    <td style="color: #d9383a; border-bottom: 1px solid #eaedf0; font-size: 14px; font-weight: 600;">{DueDateUtc} UTC</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #555555; font-size: 14px;">Priority:</td>
+                                    <td style="color: #111111; font-size: 14px;">{Priority}</td>
+                                </tr>
+                            </table>
+                            
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <tr>
+                                    <td align="center">
+                                        <a href="https://localhost:7200/" target="_blank" style="background-color: #5856d6; color: #ffffff; padding: 12px 24px; text-decoration: none; font-size: 14px; font-weight: 600; border-radius: 4px; display: inline-block; box-shadow: 0 2px 4px rgba(88,86,214,0.3);">View Smart Todo Dashboard</a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center" style="background-color: #fafbfc; padding: 16px; border-top: 1px solid #eaedf0; color: #888888; font-size: 12px;">
+                            <p style="margin: 0;">&copy; 2026 Smart Todo List. All rights reserved.</p>
+                            <p style="margin: 4px 0 0 0;">This is an automated notification. Please do not reply directly to this email.</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

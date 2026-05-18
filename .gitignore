@@ -1,0 +1,21 @@
+## Ignore Visual Studio / MSBuild files
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bld/
+[Bb]in/
+[Oo]bj/
+AppBundle/
+PublishOutput/
+*.user
+*.userosscache
+*.sln.docstates
+
+## Ignore build logs
+*.log
+
+## Ignore OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,187 @@
+@model SmartTodoList.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="form-page">
+    <div class="form-card profile-card">
+        <div class="form-header">
+            <div class="header-top">
+                <a asp-controller="Todo" asp-action="Index" class="back-btn" title="Back to Dashboard">
+                    <span class="material-symbols-rounded">arrow_back</span>
+                </a>
+                <span class="material-symbols-rounded header-icon">account_circle</span>
+            </div>
+            <h2>User Profile</h2>
+            <p>Manage your account settings and preferences.</p>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                <span class="material-symbols-rounded">check_circle</span>
+                @TempData["Success"]
+            </div>
+        }
+
+        <form asp-action="Profile" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="profile-avatar-section">
+                <div class="profile-avatar-preview">
+                    @if (!string.IsNullOrEmpty(Model.ProfilePictureUrl))
+                    {
+                        <img src="@Model.ProfilePictureUrl" alt="Avatar" id="avatar-img" onerror="this.src='/images/default-avatar.png'; this.onerror=null;" />
+                    }
+                    else
+                    {
+                        <span class="material-symbols-rounded">account_circle</span>
+                    }
+                </div>
+                <div class="form-group flex-1">
+                    <label asp-for="ProfilePictureUrl">Profile Picture URL</label>
+                    <div class="input-wrapper">
+                        <span class="material-symbols-rounded">image</span>
+                        <input asp-for="ProfilePictureUrl" class="form-control" id="profile-pic-input" placeholder="https://example.com/avatar.jpg" />
+                    </div>
+                    <span asp-validation-for="ProfilePictureUrl" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Username">Username</label>
+                    <div class="input-wrapper">
+                        <span class="material-symbols-rounded">person</span>
+                        <input asp-for="Username" class="form-control" placeholder="Your username" />
+                    </div>
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email Address</label>
+                    <div class="input-wrapper">
+                        <span class="material-symbols-rounded">mail</span>
+                        <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ThemePreference">Theme Preference</label>
+                <div class="theme-toggle-group">
+                    <input type="radio" asp-for="ThemePreference" value="light" id="theme-light" class="theme-radio" />
+                    <label for="theme-light" class="theme-label">
+                        <span class="material-symbols-rounded">light_mode</span>
+                        Light
+                    </label>
+
+                    <input type="radio" asp-for="ThemePreference" value="dark" id="theme-dark" class="theme-radio" />
+                    <label for="theme-dark" class="theme-label">
+                        <span class="material-symbols-rounded">dark_mode</span>
+                        Dark
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-collapsible">
+                <div class="collapsible-header" onclick="togglePasswordSection()">
+                    <span class="material-symbols-rounded">lock</span>
+                    <span>Change Password</span>
+                    <span class="material-symbols-rounded chevron">expand_more</span>
+                </div>
+                <div id="password-section" class="collapsible-content">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="NewPassword">New Password</label>
+                            <div class="input-wrapper">
+                                <span class="material-symbols-rounded">key</span>
+                                <input asp-for="NewPassword" class="form-control" type="password" placeholder="Min 6 characters" />
+                            </div>
+                            <span asp-validation-for="NewPassword" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="ConfirmNewPassword">Confirm Password</label>
+                            <div class="input-wrapper">
+                                <span class="material-symbols-rounded">key</span>
+                                <input asp-for="ConfirmNewPassword" class="form-control" type="password" placeholder="Repeat new password" />
+                            </div>
+                            <span asp-validation-for="ConfirmNewPassword" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions profile-actions">
+                <button type="submit" class="btn btn-primary" id="btn-save-profile">
+                    <span class="material-symbols-rounded">save</span>
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePasswordSection() {
+            const section = document.getElementById('password-section');
+            const header = document.querySelector('.collapsible-header');
+            section.classList.toggle('active');
+            header.classList.toggle('active');
+        }
+
+        // Preview image on URL change with robust error handling
+        document.getElementById('profile-pic-input').addEventListener('input', function(e) {
+            const url = e.target.value.trim();
+            const previewContainer = document.querySelector('.profile-avatar-preview');
+            
+            if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+                const preview = document.getElementById('avatar-img');
+                if (preview) {
+                    preview.src = url;
+                } else {
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.id = 'avatar-img';
+                    img.alt = 'Avatar';
+                    img.onerror = function() {
+                        previewContainer.innerHTML = '<span class="material-symbols-rounded">account_circle</span>';
+                    };
+                    previewContainer.innerHTML = '';
+                    previewContainer.appendChild(img);
+                }
+            } else {
+                previewContainer.innerHTML = '<span class="material-symbols-rounded">account_circle</span>';
+            }
+        });
+
+        // Real-time theme preference switcher & immediate on-load synchronization
+        const themeRadios = document.querySelectorAll('.theme-radio');
+        themeRadios.forEach(function(radio) {
+            if (radio.checked) {
+                const t = radio.value.toLowerCase();
+                document.documentElement.setAttribute('data-theme', t);
+                localStorage.setItem('theme', t);
+            }
+            radio.addEventListener('change', function(e) {
+                if (e.target.checked) {
+                    const t = e.target.value.toLowerCase();
+                    document.documentElement.setAttribute('data-theme', t);
+                    localStorage.setItem('theme', t);
+
+                    // Perform live database & cookie updates in background via AJAX
+                    fetch('/Account/SetTheme?theme=' + t, {
+                        method: 'POST'
+                    }).catch(function(err) {
+                        console.error('Failed to sync theme to server:', err);
+                    });
+                }
+            });
+        });
+    </script>
+}

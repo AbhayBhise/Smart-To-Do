@@ -1,0 +1,75 @@
+@model SmartTodoList.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Create Account";
+    Layout = "_Layout";
+}
+
+<div class="form-page">
+    <div class="form-card">
+        <div style="display: flex; justify-content: center; margin-bottom: var(--space-md);">
+            <a href="/" style="display: flex; align-items: center; gap: 0.5rem; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.6rem; text-decoration: none; background: linear-gradient(135deg, var(--on-surface) 30%, var(--primary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                <span class="material-symbols-rounded" style="background: linear-gradient(135deg, var(--primary), var(--tertiary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2rem; display: inline-block; vertical-align: middle;">check_circle</span>
+                SmartTodo
+            </a>
+        </div>
+        <div class="form-header">
+            <h2>Start Your Journey</h2>
+            <p>Create a smart todo account today</p>
+        </div>
+
+        <form asp-action="Register" method="post" id="register-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Username"></label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">person</span>
+                    <input asp-for="Username" class="form-control" autocomplete="username" placeholder="johndoe" />
+                </div>
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">alternate_email</span>
+                    <input asp-for="Email" class="form-control" autocomplete="email" placeholder="john@example.com" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">lock</span>
+                    <input asp-for="Password" class="form-control" type="password" autocomplete="new-password" placeholder="••••••••" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ConfirmPassword"></label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">lock_reset</span>
+                    <input asp-for="ConfirmPassword" class="form-control" type="password" autocomplete="new-password" placeholder="••••••••" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span class="material-symbols-rounded">person_add</span>
+                    Register
+                </button>
+            </div>
+        </form>
+
+        <div class="form-footer">
+            <p>Already have an account? <a asp-action="Login">Log in instead</a></p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

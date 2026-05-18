@@ -1,0 +1,380 @@
+@model SmartTodoList.Models.TodoViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var progressPercent = Model.TotalCount > 0 ? (int)((double)Model.CompletedCount / Model.TotalCount * 100) : 0;
+    var username = User.Identity?.Name ?? "User";
+}
+
+<div class="app-shell">
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()" id="mobile-menu-toggle">
+            <span class="material-symbols-rounded">menu</span>
+        </button>
+        <h2>Smart Todo</h2>
+    </div>
+
+    <!-- Sidebar Overlay (Mobile) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <span class="material-symbols-rounded">task_alt</span>
+            </div>
+            <h1>Smart Todo</h1>
+        </div>
+
+        <!-- User Profile Section -->
+        <div class="sidebar-user">
+            <a asp-controller="Account" asp-action="Profile" class="user-avatar-link" title="Manage Profile">
+                <div class="user-avatar">
+                    <span class="material-symbols-rounded">account_circle</span>
+                </div>
+            </a>
+            <div class="user-info">
+                <span class="user-name">@username</span>
+                <span class="user-status">Online</span>
+            </div>
+            <div class="user-actions">
+                <a asp-controller="Account" asp-action="Profile" class="user-action-btn" title="Profile Settings">
+                    <span class="material-symbols-rounded">settings</span>
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" id="logout-form">
+                    <button type="submit" class="logout-btn" title="Logout">
+                        <span class="material-symbols-rounded">logout</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Tasks</div>
+            <a asp-action="Index" asp-route-filter="All"
+               class="nav-link @(Model.CurrentFilter == "All" ? "active" : "")" id="filter-all">
+                <span class="material-symbols-rounded">inbox</span>
+                All Tasks
+                <span class="nav-badge">@Model.TotalCount</span>
+            </a>
+            <a asp-action="Index" asp-route-filter="Today"
+               class="nav-link @(Model.CurrentFilter == "Today" ? "active" : "")" id="filter-today">
+                <span class="material-symbols-rounded">today</span>
+                Today
+            </a>
+            <a asp-action="Index" asp-route-filter="Active"
+               class="nav-link @(Model.CurrentFilter == "Active" ? "active" : "")" id="filter-active">
+                <span class="material-symbols-rounded">radio_button_unchecked</span>
+                Active
+                <span class="nav-badge">@Model.ActiveCount</span>
+            </a>
+            <a asp-action="Index" asp-route-filter="Completed"
+               class="nav-link @(Model.CurrentFilter == "Completed" ? "active" : "")" id="filter-completed">
+                <span class="material-symbols-rounded">task_alt</span>
+                Completed
+                <span class="nav-badge">@Model.CompletedCount</span>
+            </a>
+            <a asp-action="Index" asp-route-filter="Overdue"
+               class="nav-link @(Model.CurrentFilter == "Overdue" ? "active" : "")" id="filter-overdue">
+                <span class="material-symbols-rounded">warning</span>
+                Overdue
+                @if (Model.OverdueCount > 0)
+                {
+                    <span class="nav-badge overdue">@Model.OverdueCount</span>
+                }
+            </a>
+
+            <div class="nav-section-label" style="margin-top: 1.5rem;">Events</div>
+            <a asp-controller="Events" asp-action="Index" class="nav-link">
+                <span class="material-symbols-rounded">calendar_month</span>
+                Events Calendar
+            </a>
+        </nav>
+
+        <!-- Stats Card -->
+        <div class="sidebar-stats">
+            <div class="stat-card">
+                <h4>Progress</h4>
+                <div class="stat-row">
+                    <span>Completed</span>
+                    <span>@Model.CompletedCount / @Model.TotalCount</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" style="width: @(progressPercent)%"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h2>@Model.CurrentFilter Tasks</h2>
+                <p class="subtitle">
+                    @{
+                        var greeting = DateTime.Now.Hour < 12 ? "Good morning" : DateTime.Now.Hour < 17 ? "Good afternoon" : "Good evening";
+                    }
+                    @greeting, @username — @DateTime.Now.ToString("dddd, MMMM d")
+                </p>
+            </div>
+            <div class="search-container">
+                <span class="material-symbols-rounded">search</span>
+                <form asp-action="Index" method="get" id="search-form">
+                    <input type="hidden" name="filter" value="@Model.CurrentFilter" />
+                    <input type="hidden" name="sortBy" value="@Model.SortBy" />
+                    <input type="text" name="search" class="search-input" id="search-input"
+                           placeholder="Search tasks..." value="@Model.SearchQuery"
+                           autocomplete="off" />
+                </form>
+            </div>
+        </div>
+
+        <!-- Filter Chips + Sort -->
+        <div class="filter-bar">
+            <a asp-action="Index" asp-route-filter="All" asp-route-search="@Model.SearchQuery"
+               class="filter-chip @(Model.CurrentFilter == "All" ? "active" : "")" id="chip-all">
+                <span class="material-symbols-rounded">apps</span> All
+            </a>
+            <a asp-action="Index" asp-route-filter="Active" asp-route-search="@Model.SearchQuery"
+               class="filter-chip @(Model.CurrentFilter == "Active" ? "active" : "")" id="chip-active">
+                <span class="material-symbols-rounded">radio_button_unchecked</span> Active
+            </a>
+            <a asp-action="Index" asp-route-filter="Completed" asp-route-search="@Model.SearchQuery"
+               class="filter-chip @(Model.CurrentFilter == "Completed" ? "active" : "")" id="chip-completed">
+                <span class="material-symbols-rounded">check_circle</span> Completed
+            </a>
+            <a asp-action="Index" asp-route-filter="Overdue" asp-route-search="@Model.SearchQuery"
+               class="filter-chip @(Model.CurrentFilter == "Overdue" ? "active" : "")" id="chip-overdue">
+                <span class="material-symbols-rounded">schedule</span> Overdue
+            </a>
+
+            <div class="sort-dropdown">
+                <label for="sort-select">Sort:</label>
+                <select class="sort-select" id="sort-select" onchange="changeSort(this.value)">
+                    <option value="DueDate" selected="@(Model.SortBy == "DueDate" ? "selected" : null)">Due Date</option>
+                    <option value="Priority" selected="@(Model.SortBy == "Priority" ? "selected" : null)">Priority</option>
+                    <option value="Title" selected="@(Model.SortBy == "Title" ? "selected" : null)">Title</option>
+                    <option value="Category" selected="@(Model.SortBy == "Category" ? "selected" : null)">Category</option>
+                    <option value="CreatedAt" selected="@(Model.SortBy == "CreatedAt" ? "selected" : null)">Created</option>
+                </select>
+            </div>
+        </div>
+
+        @if (Model.CompletedCount > 0 && (Model.CurrentFilter == "All" || Model.CurrentFilter == "Completed"))
+        {
+            <div class="clear-completed-section">
+                <form asp-action="ClearCompleted" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-ghost" id="clear-completed-btn"
+                            onclick="return confirm('Clear all completed tasks?')">
+                        <span class="material-symbols-rounded">delete_sweep</span>
+                        Clear Completed
+                    </button>
+                </form>
+            </div>
+        }
+
+        <!-- Todo List -->
+        @if (Model.Todos.Any())
+        {
+            <div class="todo-list" id="todo-list">
+                @foreach (var todo in Model.Todos)
+                {
+                    <div class="todo-card @(todo.IsCompleted ? "completed" : "") @(todo.IsOverdue ? "overdue" : "") @todo.PriorityBgClass"
+                         id="todo-card-@todo.Id">
+                        <div class="todo-top-row">
+                            <!-- Checkbox -->
+                            <div class="todo-checkbox">
+                                <input type="checkbox" @(todo.IsCompleted ? "checked" : "")
+                                       onchange="toggleComplete('@todo.Id')" id="checkbox-@todo.Id" />
+                                <div class="checkmark">
+                                    <span class="material-symbols-rounded">check</span>
+                                </div>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="todo-content">
+                                <div class="todo-title">@todo.Title</div>
+                                @if (!string.IsNullOrEmpty(todo.Description))
+                                {
+                                    <div class="todo-description">@todo.Description</div>
+                                }
+                                <div class="todo-meta">
+                                    <span class="priority-badge @todo.PriorityClass">
+                                        @todo.Priority
+                                    </span>
+                                    <span class="category-tag">
+                                        <span class="material-symbols-rounded">@todo.CategoryIcon</span>
+                                        @todo.Category
+                                    </span>
+                                    @if (todo.DueDate.HasValue)
+                                    {
+                                        var isOverdue = todo.IsOverdue;
+                                        var dueDateClass = isOverdue ? "overdue" : (todo.DueDate.Value.Date == DateTime.Today ? "today" : "");
+                                        var dueDateText = todo.DueDate.Value.Date == DateTime.Today ? "Today" :
+                                                          todo.DueDate.Value.Date == DateTime.Today.AddDays(1) ? "Tomorrow" :
+                                                          todo.DueDate.Value.Date == DateTime.Today.AddDays(-1) ? "Yesterday" :
+                                                          todo.DueDate.Value.ToString("MMM d");
+                                        <span class="due-date @dueDateClass">
+                                            <span class="material-symbols-rounded">calendar_today</span>
+                                            @dueDateText
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="todo-actions">
+                                <a asp-action="Edit" asp-route-id="@todo.Id" class="action-btn" title="Edit" id="edit-btn-@todo.Id">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@todo.Id" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="action-btn delete" title="Delete"
+                                            onclick="return confirm('Delete this task?')" id="delete-btn-@todo.Id">
+                                        <span class="material-symbols-rounded">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <span class="material-symbols-rounded">check_circle</span>
+                @if (!string.IsNullOrEmpty(Model.SearchQuery))
+                {
+                    <h3>No results found</h3>
+                    <p>Try a different search term</p>
+                }
+                else if (Model.CurrentFilter == "Overdue")
+                {
+                    <h3>No overdue tasks</h3>
+                    <p>You're all caught up!</p>
+                }
+                else if (Model.CurrentFilter == "Completed")
+                {
+                    <h3>Nothing completed yet</h3>
+                    <p>Start checking off your tasks</p>
+                }
+                else
+                {
+                    <h3>Your inbox is empty</h3>
+                    <p>Click the + button to create your first task</p>
+                }
+            </div>
+        }
+    </main>
+</div>
+
+<!-- FAB -->
+<a asp-action="Create" class="fab" id="fab-add" title="Add new task">
+    <span class="material-symbols-rounded">add</span>
+</a>
+
+@section Scripts {
+    <script>
+        // Toggle task completion via AJAX
+        async function toggleComplete(id) {
+            const checkbox = document.getElementById(`checkbox-${id}`);
+            const card = document.getElementById(`todo-card-${id}`);
+            
+            // Backup initial UI states for reversion
+            const isInitiallyChecked = checkbox ? checkbox.checked : false;
+            const cardWasCompleted = card ? card.classList.contains('completed') : false;
+
+            try {
+                // Optimistically apply layout styling transitions for native-app feedback feel
+                if (card) {
+                    card.classList.toggle('completed', isInitiallyChecked);
+                    card.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        card.style.transform = '';
+                    }, 200);
+                }
+
+                const response = await fetch(`/Todo/ToggleComplete/${id}`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP Server Error (${response.status})`);
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    // Update state to confirm server's authoritative value
+                    if (card) card.classList.toggle('completed', data.isCompleted);
+                    if (checkbox) checkbox.checked = data.isCompleted;
+                } else {
+                    throw new Error(data.message || 'Verification failed');
+                }
+            } catch (err) {
+                console.error('Error toggling task:', err);
+                
+                // Revert states seamlessly upon sync interruption
+                if (checkbox) checkbox.checked = !isInitiallyChecked;
+                if (card) card.classList.toggle('completed', cardWasCompleted);
+
+                // Issue dynamic, crystal-clear warning chime toast alert
+                if (window.ToastService) {
+                    window.ToastService.showToast(
+                        'Sync Interrupted',
+                        'Could not save task state due to a database busy lock or network issue. Reverting change.',
+                        'error',
+                        6000
+                    );
+                }
+            }
+        }
+
+        // Sort change
+        function changeSort(value) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('sortBy', value);
+            window.location.href = url.toString();
+        }
+
+        // Search with debounce
+        let searchTimeout;
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    document.getElementById('search-form').submit();
+                }, 500);
+            });
+        }
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        }
+
+        // Keyboard shortcut: N to create new task
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'n' && !e.ctrlKey && !e.metaKey &&
+                document.activeElement.tagName !== 'INPUT' &&
+                document.activeElement.tagName !== 'TEXTAREA') {
+                window.location.href = '@Url.Action("Create")';
+            }
+        });
+
+        // Remove toast after animation
+        const toast = document.getElementById('toast');
+        if (toast) {
+            setTimeout(() => toast.remove(), 3500);
+        }
+    </script>
+}

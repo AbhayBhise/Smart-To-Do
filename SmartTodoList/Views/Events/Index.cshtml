@@ -1,0 +1,120 @@
+@model IEnumerable<SmartTodoList.Models.Event>
+@{
+    ViewData["Title"] = "Events Calendar";
+    var username = User.Identity?.Name ?? "User";
+}
+
+<div class="app-shell">
+    <!-- Sidebar Navigation (Reused or linked) -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <span class="material-symbols-rounded">calendar_month</span>
+            </div>
+            <h1>Events</h1>
+        </div>
+
+        <!-- User Profile Section -->
+        <div class="sidebar-user">
+            <a asp-controller="Account" asp-action="Profile" class="user-avatar-link" title="Manage Profile">
+                <div class="user-avatar">
+                    <span class="material-symbols-rounded">account_circle</span>
+                </div>
+            </a>
+            <div class="user-info">
+                <span class="user-name">@username</span>
+                <span class="user-status">Online</span>
+            </div>
+            <div class="user-actions">
+                <a asp-controller="Account" asp-action="Profile" class="user-action-btn" title="Profile Settings">
+                    <span class="material-symbols-rounded">settings</span>
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" id="logout-form">
+                    <button type="submit" class="logout-btn" title="Logout">
+                        <span class="material-symbols-rounded">logout</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a asp-controller="Todo" asp-action="Index" class="nav-link">
+                <span class="material-symbols-rounded">arrow_back</span>
+                Back to Todo
+            </a>
+            <div class="nav-section-label">Actions</div>
+            <a asp-action="Create" class="nav-link active">
+                <span class="material-symbols-rounded">add_circle</span>
+                Add Event
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div class="header-content">
+                <a asp-controller="Todo" asp-action="Index" class="back-link-btn" title="Back to Dashboard">
+                    <span class="material-symbols-rounded">arrow_back</span>
+                </a>
+                <div>
+                    <h2>Events & Deadlines</h2>
+                    <p class="subtitle">Keep track of your important dates</p>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="events-grid">
+                @foreach (var item in Model)
+                {
+                    <div class="event-card" style="border-left: 4px solid @item.ColorHex">
+                        <div class="event-date">
+                            <span class="date-number">@item.Date.Day</span>
+                            <span class="date-month">@item.Date.ToString("MMM")</span>
+                        </div>
+                        <div class="event-details">
+                            <h3 class="event-name">@item.Name</h3>
+                            <p class="event-time">
+                                <span class="material-symbols-rounded">schedule</span>
+                                @item.Date.ToString("t")
+                            </p>
+                            @if (!string.IsNullOrEmpty(item.Description))
+                            {
+                                <p class="event-desc">@item.Description</p>
+                            }
+                            <span class="event-category">@item.Category</span>
+                        </div>
+                        <div class="event-actions">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn edit" title="Edit Event">
+                                <span class="material-symbols-rounded">edit</span>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="action-btn delete" title="Delete Event" onclick="return confirm('Delete this event?')">
+                                    <span class="material-symbols-rounded">delete</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <span class="material-symbols-rounded">event_busy</span>
+                <h3>No upcoming events</h3>
+                <p>Click the button below to add your first event</p>
+                <a asp-action="Create" class="btn btn-primary" style="margin-top: 1rem;">
+                    Add New Event
+                </a>
+            </div>
+        }
+    </main>
+</div>
+
+<a asp-action="Create" class="fab" title="Add new event">
+    <span class="material-symbols-rounded">add</span>
+</a>

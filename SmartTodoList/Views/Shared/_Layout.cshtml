@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="@(User.FindFirst("ThemePreference")?.Value?.ToLower() ?? "dark")">
+<head>
+    <script>
+        (function () {
+            var theme = localStorage.getItem('theme') || '@(User.FindFirst("ThemePreference")?.Value?.ToLower() ?? "dark")';
+            document.documentElement.setAttribute('data-theme', theme);
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <text>
+                localStorage.setItem('theme', '@(User.FindFirst("ThemePreference")?.Value?.ToLower() ?? "dark")');
+                </text>
+            }
+        })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Smart Todo List - A modern task management application" />
+    <title>@ViewData["Title"] - Smart Todo</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Material Symbols -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chatbot.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SmartTodoList.styles.css" asp-append-version="true" />
+    <!-- DOMPurify CDN for state-of-the-art XSS sanitization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+    <!-- Ambient background glow -->
+    <div class="ambient-glow"></div>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- Chatbot Assistant -->
+        <div class="chat-fab" id="chat-fab" title="Chat Assistant (Ctrl+/)">
+            <span class="material-symbols-rounded">smart_toy</span>
+        </div>
+
+        <div class="chat-panel" id="chat-panel" data-user-id="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
+            <!-- Custom Confirmation Overlay -->
+            <div class="chat-confirm-overlay" id="chat-confirm-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirm-heading">
+                <div class="chat-confirm-content">
+                    <span class="material-symbols-rounded warning-icon">warning</span>
+                    <h4 id="confirm-heading">Clear History?</h4>
+                    <p>This will permanently erase your session chat log. You cannot undo this action.</p>
+                    <div class="chat-confirm-actions">
+                        <button class="chat-confirm-btn cancel" id="chat-confirm-cancel">Cancel</button>
+                        <button class="chat-confirm-btn confirm" id="chat-confirm-yes">Yes, Clear</button>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-header">
+                <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                    <div class="bot-avatar">
+                        <span class="material-symbols-rounded">robot_2</span>
+                    </div>
+                    <div>
+                        <h3>Task Assistant</h3>
+                        <div style="font-size: 0.65rem; opacity: 0.7;">Online • Offline NLP</div>
+                    </div>
+                </div>
+                <div class="chat-header-actions">
+                    <button class="chat-action-btn" id="chat-voice-toggle" title="Mute/Unmute Speech Response" aria-label="Mute/Unmute Speech Response">
+                        <span class="material-symbols-rounded">volume_up</span>
+                    </button>
+                    <button class="chat-action-btn" id="chat-clear-btn" title="Clear Chat History" aria-label="Clear Chat History">
+                        <span class="material-symbols-rounded">delete_sweep</span>
+                    </button>
+                    <button class="chat-action-btn" id="chat-close-btn" title="Close Chat Panel" aria-label="Close Chat Panel">
+                        <span class="material-symbols-rounded">close</span>
+                    </button>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    Hello! I'm your Smart Todo Assistant. I can help you add, delete, or list tasks using natural language. Try saying "add gym tomorrow at 5pm".
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <button class="chat-mic-btn" id="chat-mic-btn" title="Speak Command" aria-label="Speak Command">
+                    <span class="material-symbols-rounded">mic</span>
+                </button>
+                <div class="chat-mic-wave" id="chat-mic-wave" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </div>
+                <input type="text" class="chat-input" id="chat-input" placeholder="Type or speak a message..." autocomplete="off" />
+                <button class="chat-send-btn" id="chat-send-btn">
+                    <span class="material-symbols-rounded">send</span>
+                </button>
+            </div>
+        </div>
+    }
+
+    @RenderBody()
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container">
+        @if (TempData["Success"] != null)
+        {
+            <div class="custom-toast success" id="temp-toast-success">
+                <div class="toast-icon">
+                    <span class="material-symbols-rounded">check_circle</span>
+                </div>
+                <div class="custom-toast-content">
+                    <div class="custom-toast-title">Success</div>
+                    <div class="custom-toast-message">@TempData["Success"]</div>
+                </div>
+                <button class="custom-toast-close" onclick="dismissTempToast('temp-toast-success')" aria-label="Close Notification">
+                    <span class="material-symbols-rounded" style="font-size: 14px;">close</span>
+                </button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="custom-toast error" id="temp-toast-error">
+                <div class="toast-icon">
+                    <span class="material-symbols-rounded">error</span>
+                </div>
+                <div class="custom-toast-content">
+                    <div class="custom-toast-title">Error</div>
+                    <div class="custom-toast-message">@TempData["Error"]</div>
+                </div>
+                <button class="custom-toast-close" onclick="dismissTempToast('temp-toast-error')" aria-label="Close Notification">
+                    <span class="material-symbols-rounded" style="font-size: 14px;">close</span>
+                </button>
+            </div>
+        }
+    </div>
+
+    <script>
+        function dismissTempToast(id) {
+            const toast = document.getElementById(id);
+            if (toast) {
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 300);
+            }
+        }
+        // Auto-dismiss TempData toasts after 5 seconds
+        document.addEventListener('DOMContentLoaded', () => {
+            ['temp-toast-success', 'temp-toast-error'].forEach(id => {
+                const toast = document.getElementById(id);
+                if (toast) {
+                    setTimeout(() => dismissTempToast(id), 5000);
+                }
+            });
+        });
+    </script>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script type="module" src="~/js/chatbot.js" asp-append-version="true"></script>
+        <script type="module">
+            import NotificationService from '/js/notification-service.js';
+            document.addEventListener('DOMContentLoaded', () => {
+                const userId = document.getElementById('chat-panel')?.getAttribute('data-user-id');
+                if (userId) {
+                    NotificationService.start(userId);
+                }
+            });
+        </script>
+    }
+    <script>
+        // Auto-hide alerts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert, .toast-notification').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.5s ease-out';
+                setTimeout(() => el.remove(), 500);
+            });
+        }, 5000);
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

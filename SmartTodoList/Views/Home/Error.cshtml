@@ -1,0 +1,62 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+    Layout = "_Layout";
+    
+    var errorTitle = "Unexpected Error";
+    var errorMessage = "Something went wrong on our end. We've been notified and are looking into it.";
+    var errorIcon = "error";
+
+    if (Model.StatusCode == 404)
+    {
+        errorTitle = "Page Not Found";
+        errorMessage = "The page you're looking for doesn't exist or has been moved.";
+        errorIcon = "explore_off";
+    }
+    else if (Model.StatusCode == 403)
+    {
+        errorTitle = "Access Denied";
+        errorMessage = "You don't have permission to access this area.";
+        errorIcon = "block";
+    }
+    else if (Model.StatusCode == 500)
+    {
+        errorTitle = "Server Error";
+        errorMessage = "Our server is having a bit of a moment. Please try again in a few minutes.";
+        errorIcon = "dns";
+    }
+}
+
+<div class="form-page">
+    <div class="form-card" style="text-align: center; max-width: 500px;">
+        <div class="error-visual" style="margin-bottom: var(--space-xl);">
+            <div class="error-icon-bg" style="display: inline-flex; padding: var(--space-xl); background: rgba(255, 107, 107, 0.1); border-radius: 50%; margin-bottom: var(--space-lg);">
+                <span class="material-symbols-rounded" style="font-size: 5rem; color: var(--error);">@errorIcon</span>
+            </div>
+            <h1 style="font-size: 2.5rem; font-family: var(--font-headline); font-weight: 800; margin-bottom: var(--space-sm);">@Model.StatusCode</h1>
+            <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--on-surface);">@errorTitle</h2>
+        </div>
+
+        <p style="color: var(--on-surface-variant); line-height: 1.6; margin-bottom: var(--space-xl);">
+            @errorMessage
+        </p>
+
+        @if (Model.ShowRequestId)
+        {
+            <div style="background: var(--surface-container-high); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); margin-bottom: var(--space-xl); font-family: monospace; font-size: 0.75rem; color: var(--outline);">
+                Request ID: @Model.RequestId
+            </div>
+        }
+
+        <div class="form-actions" style="display: flex; gap: var(--space-md); justify-content: center;">
+            <button onclick="history.back()" class="btn btn-secondary">
+                <span class="material-symbols-rounded">arrow_back</span>
+                Go Back
+            </button>
+            <a href="/" class="btn btn-primary">
+                <span class="material-symbols-rounded">home</span>
+                Go Home
+            </a>
+        </div>
+    </div>
+</div>

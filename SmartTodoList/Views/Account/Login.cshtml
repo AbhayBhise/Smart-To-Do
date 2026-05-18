@@ -1,0 +1,68 @@
+@model SmartTodoList.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_Layout";
+}
+
+<div class="form-page">
+    <div class="form-card">
+        <div style="display: flex; justify-content: center; margin-bottom: var(--space-md);">
+            <a href="/" style="display: flex; align-items: center; gap: 0.5rem; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.6rem; text-decoration: none; background: linear-gradient(135deg, var(--on-surface) 30%, var(--primary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                <span class="material-symbols-rounded" style="background: linear-gradient(135deg, var(--primary), var(--tertiary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2rem; display: inline-block; vertical-align: middle;">check_circle</span>
+                SmartTodo
+            </a>
+        </div>
+        <div class="form-header">
+            <h2>Welcome Back</h2>
+            <p>Log in to manage your smart tasks</p>
+        </div>
+
+        <form asp-action="Login" method="post" id="login-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="UsernameOrEmail"></label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">person</span>
+                    <input asp-for="UsernameOrEmail" class="form-control" autocomplete="username" placeholder="john.doe" />
+                </div>
+                <span asp-validation-for="UsernameOrEmail" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">lock</span>
+                    <input asp-for="Password" class="form-control" type="password" autocomplete="current-password" placeholder="••••••••" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+                <div class="field-footer" style="text-align: right; margin-top: var(--space-xs);">
+                    <a asp-action="ForgotPassword" style="font-size: 0.75rem; color: var(--primary); text-decoration: none; opacity: 0.8;">Forgot password?</a>
+                </div>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-container">
+                    <input asp-for="RememberMe" />
+                    <span class="checkmark"></span>
+                    @Html.DisplayNameFor(m => m.RememberMe)
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span class="material-symbols-rounded">login</span>
+                    Log In
+                </button>
+            </div>
+        </form>
+
+        <div class="form-footer">
+            <p>Don't have an account? <a asp-action="Register">Create one</a></p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,370 @@
+@model List<SmartTodoList.Models.SentEmailLog>
+@{
+    ViewData["Title"] = "Email Diagnostics";
+    var settings = ViewBag.Settings as SmartTodoList.Models.EmailSettings;
+    var isSmtpConfigured = (bool)ViewBag.IsSmtpConfigured;
+}
+
+@section Head {
+    <meta name="robots" content="noindex,nofollow">
+    <style>
+        .diag-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--space-xl) var(--space-md);
+        }
+
+        .diag-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-lg);
+        }
+
+        @@media (min-width: 992px) {
+            .diag-grid {
+                grid-template-columns: 400px 1fr;
+            }
+        }
+
+        .diag-card {
+            background: rgba(30, 28, 41, 0.65);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(243, 239, 252, 0.08);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-badge.fallback {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-badge.failed {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .log-item {
+            border-bottom: 1px solid rgba(243, 239, 252, 0.05);
+            padding: var(--space-md) 0;
+            transition: background 0.2s ease;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            cursor: pointer;
+        }
+
+        .log-body-preview {
+            display: none;
+            margin-top: var(--space-md);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid rgba(243, 239, 252, 0.08);
+            animation: slideDown 0.25s ease-out;
+        }
+
+        @@keyframes slideDown {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.04);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+    </style>
+}
+
+<div class="diag-container">
+    <!-- Glowing Warnings Banner -->
+    <div class="alert alert-warning" style="background: rgba(230, 162, 60, 0.1); border: 1px solid rgba(230, 162, 60, 0.3); color: #e6a23c; border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-lg); display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 20px rgba(230, 162, 60, 0.05);">
+        <span style="font-size: 1.5rem;">⚠️</span>
+        <div>
+            <strong style="display: block; font-size: 0.95rem; margin-bottom: 2px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Developer Diagnostics Mode</strong>
+            <span style="font-size: 0.85rem; opacity: 0.85;">This utility is strictly isolated to development environments. Outbound emails are stored in-memory, auto-expiring after 1 hour (TTL). Sensitive tokens are redacted.</span>
+        </div>
+    </div>
+
+    <div class="diag-grid">
+        <!-- LEFT: Config Panel & Test Form -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+            <div class="diag-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md);">
+                    <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--primary);">SMTP Core Configuration</h3>
+                    @if (isSmtpConfigured)
+                    {
+                        <span class="status-badge active">Active SMTP</span>
+                    }
+                    else
+                    {
+                        <span class="status-badge fallback">Logger Fallback</span>
+                    }
+                </div>
+
+                <div style="margin-bottom: var(--space-md);">
+                    <div class="setting-row">
+                        <span style="opacity: 0.6;">SMTP Server:</span>
+                        <span style="font-family: monospace; font-weight: 600;">@settings.SmtpServer</span>
+                    </div>
+                    <div class="setting-row">
+                        <span style="opacity: 0.6;">SMTP Port:</span>
+                        <span style="font-family: monospace;">@settings.SmtpPort</span>
+                    </div>
+                    <div class="setting-row">
+                        <span style="opacity: 0.6;">Username:</span>
+                        <span style="font-family: monospace;">@settings.SmtpUsername</span>
+                    </div>
+                    <div class="setting-row">
+                        <span style="opacity: 0.6;">Password:</span>
+                        <span style="font-family: monospace; color: var(--primary-dim);">@settings.SmtpPassword</span>
+                    </div>
+                    <div class="setting-row">
+                        <span style="opacity: 0.6;">Sender Email:</span>
+                        <span style="font-family: monospace;">@settings.SenderEmail</span>
+                    </div>
+                    <div class="setting-row">
+                        <span style="opacity: 0.6;">SSL Enabled:</span>
+                        <span style="font-family: monospace;">@(settings.EnableSsl ? "YES" : "NO")</span>
+                    </div>
+                </div>
+
+                <p style="font-size: 0.75rem; opacity: 0.6; line-height: 1.4;">
+                    Configure these values inside <code style="color: var(--primary-dim);">appsettings.json</code> under the <code style="color: var(--primary-dim);">EmailSettings</code> section to enable real SMTP delivery.
+                </p>
+            </div>
+
+            <!-- Send Test Email Widget -->
+            <div class="diag-card">
+                <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--primary); margin-bottom: var(--space-sm);">Test Email Connection</h3>
+                <p style="font-size: 0.8rem; opacity: 0.7; margin-bottom: var(--space-md);">
+                    Test connection socket. For security, dispatches are whitelisted to your authenticated profile address or configured sender email.
+                </p>
+
+                <form id="testEmailForm" method="post" asp-controller="Diagnostics" asp-action="SendTestEmail">
+                    @Html.AntiForgeryToken()
+                    <div style="margin-bottom: var(--space-md);">
+                        <label for="recipientEmail" style="font-size: 0.8rem; opacity: 0.8; display: block; margin-bottom: 6px;">Target Recipient</label>
+                        <input type="email" id="recipientEmail" name="recipientEmail" required class="form-control" 
+                               value="@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value"
+                               style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); color: #fff; border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.85rem;" />
+                    </div>
+
+                    <button type="submit" id="sendBtn" class="btn btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.85rem; padding: 10px;">
+                        <span>🚀 Send Test Email</span>
+                    </button>
+                </form>
+
+                <div id="testResult" style="margin-top: var(--space-md); padding: var(--space-sm); border-radius: var(--radius-sm); font-size: 0.8rem; display: none;"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Timeline of Captured Emails -->
+        <div class="diag-card" style="display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: var(--space-sm);">
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary);">Email Audit Feed</h3>
+                    <span style="font-size: 0.75rem; opacity: 0.6;">Displaying latest 20 capturing actions inside sliding 1-hour active TTL</span>
+                </div>
+                
+                @if (Model.Any())
+                {
+                    <form asp-controller="Diagnostics" asp-action="ClearEmailLogs" method="post" onsubmit="return confirm('Clear all captured email logs?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 4px 10px;">
+                            🗑️ Clear Logs
+                        </button>
+                    </form>
+                }
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div style="text-align: center; padding: 80px 20px; opacity: 0.5;">
+                    <span style="font-size: 3rem; display: block; margin-bottom: var(--space-md);">📬</span>
+                    <strong style="display: block; font-size: 1rem;">No captured emails found</strong>
+                    <span style="font-size: 0.8rem; margin-top: 4px; display: block;">Outbound password resets or reminders will display here in real-time.</span>
+                </div>
+            }
+            else
+            {
+                <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                    @foreach (var log in Model)
+                    {
+                        <div class="log-item" id="log-@log.TraceId">
+                            <div class="log-header" onclick="togglePreview('@log.TraceId')">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <strong style="font-size: 0.95rem; color: #aca3ff;">@log.Subject</strong>
+                                    <span style="font-size: 0.8rem; opacity: 0.7;">
+                                        To: <span style="font-family: monospace;">@log.To</span>
+                                    </span>
+                                    <span style="font-size: 0.7rem; opacity: 0.5;">
+                                        ID: <span style="font-family: monospace;">@log.TraceId</span>
+                                    </span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+                                    <span style="font-size: 0.75rem; opacity: 0.6;">
+                                        @TimeZoneInfo.ConvertTimeFromUtc(log.SentAt, TimeZoneInfo.Local).ToString("HH:mm:ss")
+                                    </span>
+                                    @if (log.IsSmtpSent)
+                                    {
+                                        <span class="status-badge success">Success (SMTP)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge failed" title="@log.ErrorMessage">Fallback Logged</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div id="preview-@log.TraceId" class="log-body-preview">
+                                @if (!string.IsNullOrEmpty(log.ErrorMessage) && !log.IsSmtpSent)
+                                {
+                                    <div style="background: rgba(239, 68, 68, 0.08); border-left: 3px solid #ef4444; padding: var(--space-sm); font-size: 0.75rem; font-family: monospace; color: #f87171; border-bottom: 1px solid rgba(243, 239, 252, 0.08);">
+                                        <strong>Connection Details:</strong> @log.ErrorMessage
+                                    </div>
+                                }
+                                
+                                <!-- Sandboxed iframe for pristine security against XSS -->
+                                <div style="padding: var(--space-sm); background: #f3effc;">
+                                    <iframe id="iframe-@log.TraceId" sandbox="" srcdoc="@log.Body" style="width: 100%; border: none; height: 350px; background: #ffffff; border-radius: var(--radius-sm);"></iframe>
+                                </div>
+
+                                <!-- Extracted Reset Link outside the Sandbox to preserve isolation and allow safe visual confirmation -->
+                                @if (!string.IsNullOrEmpty(log.ExtractedResetLink))
+                                {
+                                    <div style="padding: var(--space-md); background: rgba(255,255,255,0.02); border-top: 1px solid rgba(243, 239, 252, 0.08);">
+                                        <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                                            <span style="font-size: 0.8rem; font-weight: 600; color: #aca3ff;">🔑 Extracted Password Recovery Link:</span>
+                                            <div style="display: flex; gap: var(--space-sm); align-items: center; flex-wrap: wrap;">
+                                                <span style="font-family: monospace; font-size: 0.75rem; color: #f3effc; padding: 6px 12px; background: rgba(0, 0, 0, 0.3); border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.08); overflow-wrap: anywhere;">
+                                                    @log.ExtractedResetLink
+                                                </span>
+                                            </div>
+                                            <p style="font-size: 0.75rem; opacity: 0.6; margin: 0; line-height: 1.4;">
+                                                <strong>Security Note:</strong> The raw reset token parameter is replaced with <code style="color: var(--primary-dim); font-weight: 600;">[REDACTED]</code> in diagnostics memory.
+                                                To test password resets end-to-end, check your **local IDE Console logs** (where the full original URL is printed) or click the mock **"Simulate Email Link" button** directly on the Forgot Password Confirmation page!
+                                            </p>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePreview(id) {
+            var preview = document.getElementById('preview-' + id);
+            if (preview.style.display === 'block') {
+                preview.style.display = 'none';
+            } else {
+                preview.style.display = 'block';
+            }
+        }
+
+        document.getElementById('testEmailForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            var form = this;
+            var sendBtn = document.getElementById('sendBtn');
+            var resultDiv = document.getElementById('testResult');
+            
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span>⏳ Processing connection...</span>';
+            resultDiv.style.display = 'none';
+            
+            var token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+            var recipient = document.getElementById('recipientEmail').value;
+            
+            var formData = new URLSearchParams();
+            formData.append('recipientEmail', recipient);
+            formData.append('__RequestVerificationToken', token);
+            
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: formData.toString()
+            })
+            .then(response => response.json().then(data => ({ status: response.status, data: data })))
+            .then(res => {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<span>🚀 Send Test Email</span>';
+                
+                resultDiv.style.display = 'block';
+                if (res.status === 200 && res.data.success) {
+                    resultDiv.style.background = 'rgba(16, 185, 129, 0.1)';
+                    resultDiv.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+                    resultDiv.style.color = '#10b981';
+                    resultDiv.style.innerHTML = '🎉 ' + res.data.message;
+                    resultDiv.innerText = '🎉 ' + res.data.message;
+                    
+                    // Reload email lists after a brief moment to show the newly added log
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    resultDiv.style.background = 'rgba(239, 68, 68, 0.1)';
+                    resultDiv.style.border = '1px solid rgba(239, 68, 68, 0.3)';
+                    resultDiv.style.color = '#ef4444';
+                    resultDiv.innerText = '❌ Error: ' + (res.data.message || 'Unknown network error occurred.');
+                }
+            })
+            .catch(error => {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<span>🚀 Send Test Email</span>';
+                resultDiv.style.display = 'block';
+                resultDiv.style.background = 'rgba(239, 68, 68, 0.1)';
+                resultDiv.style.border = '1px solid rgba(239, 68, 68, 0.3)';
+                resultDiv.style.color = '#ef4444';
+                resultDiv.innerText = '❌ Exception: ' + error.message;
+            });
+        });
+    </script>
+}
