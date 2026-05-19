@@ -28,7 +28,7 @@ namespace SmartTodoList.Services
                     LastInteractionUtc = DateTime.UtcNow
                 };
                 _context.ChatConversationStates.Add(state);
-                await _context.SaveChangesAsync();
+                await SaveChangesWithConcurrencyResolveAsync();
             }
             else
             {
@@ -42,7 +42,7 @@ namespace SmartTodoList.Services
                 }
                 
                 state.LastInteractionUtc = DateTime.UtcNow;
-                await _context.SaveChangesAsync();
+                await SaveChangesWithConcurrencyResolveAsync();
             }
 
             return state;
@@ -52,7 +52,7 @@ namespace SmartTodoList.Services
         {
             state.LastInteractionUtc = DateTime.UtcNow;
             _context.ChatConversationStates.Update(state);
-            await _context.SaveChangesAsync();
+            await SaveChangesWithConcurrencyResolveAsync();
         }
 
         public async Task ClearStateAsync(Guid userId, string conversationId = "default")
@@ -66,7 +66,44 @@ namespace SmartTodoList.Services
                 state.SlotsJson = null;
                 state.AmbiguousMatchesJson = null;
                 state.LastInteractionUtc = DateTime.UtcNow;
+                await SaveChangesWithConcurrencyResolveAsync();
+            }
+        }
+
+        private async Task SaveChangesWithConcurrencyResolveAsync()
+        {
+            try
+            {
                 await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                foreach (var entry in ex.Entries)
+                {
+                    if (entry.Entity is ChatConversationState)
+                    {
+                        var databaseValues = await entry.GetDatabaseValuesAsync();
+                        if (databaseValues == null)
+                        {
+                            entry.State = EntityState.Detached;
+                        }
+                        else
+                        {
+                            entry.OriginalValues.SetValues(databaseValues);
+                        }
+                    }
+                }
+                try
+                {
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    foreach (var entry in ex.Entries)
+                    {
+                        entry.State = EntityState.Detached;
+                    }
+                }
             }
         }
     }

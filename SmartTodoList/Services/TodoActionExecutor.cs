@@ -45,6 +45,13 @@ namespace SmartTodoList.Services
                     using var transaction = await _context.Database.BeginTransactionAsync();
                     try
                     {
+                        if (!string.IsNullOrEmpty(confirmAction))
+                        {
+                            if (confirmAction == "Delete") intent = IntentType.Delete;
+                            else if (confirmAction == "ClearCompleted") intent = IntentType.ClearCompleted;
+                            else if (confirmAction == "DeleteEvent") intent = IntentType.DeleteEvent;
+                        }
+
                         switch (intent)
                         {
                             case IntentType.Create:

@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     const finalizeVoiceMessage = () => {
         clearAllVoiceTimers();
-        
+
         const transcript = (finalTranscript + interimTranscript).trim();
         console.log('[STT] Finalizing voice message:', transcript);
 
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         recognition.onstart = () => {
             transitionVoiceState('listening');
-            
+
             // Start the maximum duration watchdog timer (30 seconds limit)
             maxDurationTimer = setTimeout(() => {
                 console.warn('[STT] Max voice capturing duration (30s) reached. Auto-finalizing.');
@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (recognition) {
                 try {
                     recognition.abort();
-                } catch (e) {}
+                } catch (e) { }
             }
             clearAllVoiceTimers();
             resetVoiceBuffers();
@@ -389,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch('/api/chat/message', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
+                body: JSON.stringify({
                     message: text,
                     conversationId: "default",
                     confirmAction: confirmAction,
@@ -445,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     const speakBotResponse = (text, pendingConfirmationPayload = null) => {
         const voiceEnabled = localStorage.getItem('chat_voice_enabled') !== 'false';
-        
+
         // Save confirmation payload if present
         if (pendingConfirmationPayload) {
             setConfirmationState(pendingConfirmationPayload);
@@ -506,7 +506,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderHistory = () => {
         const typings = Array.from(chatMessages.querySelectorAll('.typing'));
         chatMessages.innerHTML = '';
-        
+
         const messages = ChatStore.getMessages();
 
         if (messages.length === 0) {
@@ -529,13 +529,6 @@ document.addEventListener('DOMContentLoaded', () => {
         textWrapper.textContent = text;
         msgDiv.appendChild(textWrapper);
 
-        if (trace && sender === 'bot') {
-            const traceDiv = document.createElement('div');
-            traceDiv.className = 'nlp-trace';
-            traceDiv.textContent = `[Intent: ${trace.intent} (${(trace.confidence * 100).toFixed(0)}%)]`;
-            msgDiv.appendChild(traceDiv);
-        }
-
         chatMessages.appendChild(msgDiv);
         chatMessages.scrollTop = chatMessages.scrollHeight;
 
@@ -554,7 +547,7 @@ document.addEventListener('DOMContentLoaded', () => {
             chatPanel.classList.add('open');
             chatInput.focus();
             ChatStore.setPanelState(true);
-            
+
             setTimeout(() => {
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }, 50);
@@ -562,7 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
             chatFab.classList.remove('active');
             chatPanel.classList.remove('open');
             ChatStore.setPanelState(false);
-            
+
             hideConfirmOverlay();
             if (window.speechSynthesis) window.speechSynthesis.cancel();
             clearConfirmationState();
@@ -584,10 +577,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (savedState) {
         togglePanel(true);
     }
-    
+
     // Initialize Voice components and settings
     initSpeechRecognition();
-    
+
     // Set initial toggle state class
     transitionVoiceState(currentVoiceState);
 
@@ -603,14 +596,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const currentlyEnabled = localStorage.getItem('chat_voice_enabled') !== 'false';
         const nextSetting = !currentlyEnabled;
         localStorage.setItem('chat_voice_enabled', nextSetting ? 'true' : 'false');
-        
+
         if (!nextSetting && window.speechSynthesis) {
             window.speechSynthesis.cancel();
             if (currentVoiceState === 'speaking') {
                 transitionVoiceState('idle');
             }
         }
-        
+
         transitionVoiceState(currentVoiceState);
         window.ToastService?.showToast("Voice Synthesis", nextSetting ? "Speech responses enabled." : "Speech responses muted.", "info");
     });
@@ -632,10 +625,30 @@ document.addEventListener('DOMContentLoaded', () => {
         if (recognition) {
             try {
                 recognition.abort();
-            } catch (e) {}
+            } catch (e) { }
         }
         clearAllVoiceTimers();
         resetVoiceBuffers();
+
+        if (voiceState.pendingConfirmation) {
+            const txt = text.toLowerCase();
+            const isYes = /\b(yes|yeah|confirm|sure|yup|ok|okay|do it|delete|clear)\b/i.test(txt);
+            const isNo = /\b(no|nevermind|cancel|don't|stop|nope|nah)\b/i.test(txt);
+
+            if (isYes) {
+                const payload = voiceState.pendingConfirmation;
+                clearConfirmationState();
+                sendVoiceMessage(text, payload.action, payload.targetId);
+                return;
+            } else if (isNo) {
+                clearConfirmationState();
+                appendMessageNode('bot', "Cancelled.", null, true);
+                speakBotResponse("Cancelled.");
+                transitionVoiceState('idle');
+                return;
+            }
+            clearConfirmationState();
+        }
 
         sendVoiceMessage(text);
     };

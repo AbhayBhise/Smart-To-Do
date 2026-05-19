@@ -152,14 +152,14 @@ namespace SmartTodoList.Services
             // 4. Determine Best Match
             var best = scores.OrderByDescending(x => x.Value).FirstOrDefault();
             
-            // If best score is too low, it's Unknown or Clarify
+            // If best score is too low, default to Create intent so that any arbitrary input format creates a task
             if (best.Value < 0.4)
             {
                 return Task.FromResult(new IntentScore
                 {
-                    Intent = IntentType.Unknown,
-                    Confidence = 0.0,
-                    Signals = new List<string> { "No patterns matched with sufficient weight" }
+                    Intent = IntentType.Create,
+                    Confidence = 0.5,
+                    Signals = new List<string> { "Default fallback to task creation" }
                 });
             }
 
